@@ -1,0 +1,21 @@
+﻿# RESERVATION_STRATEGY=naive · single uvicorn process · SQLite (dev DB)
+# Deliberately racy read-then-write, kept ONLY to demonstrate overselling — see
+# app/services/reservations.py. A Postgres + `uvicorn --workers 4` run (the definitive
+# multi-instance proof referenced in README Part 7 Q1) will be added once Docker is set up.
+#
+# python -m loadtest.load_test --base-url http://127.0.0.1:8000 --book-id 1 --stock 10 --concurrency 50
+
+Resetting book 1: stock_count=10, clearing existing reservations...
+Registering 50 distinct users...
+Firing 50 concurrent POST /books/1/reserve requests...
+
+--- Results ---
+Elapsed: 1.453s
+Status code tally: {201: 50}
+  201 Created (reserved):  50  (expected 10)
+  409 Conflict (sold out): 0  (expected 40)
+  unexpected:              none
+Final book.stock_count: 8 (expected 0)
+Reservation rows created for book 1: 50 (expected 10)
+
+FAIL: see mismatches above

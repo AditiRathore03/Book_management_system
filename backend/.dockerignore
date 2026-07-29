@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+tests/
+loadtest/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+.env
+uvicorn.out.log
+uvicorn.err.log

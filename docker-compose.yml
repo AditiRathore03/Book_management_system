@@ -1,0 +1,35 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: book_api
+      POSTGRES_PASSWORD: book_api
+      POSTGRES_DB: book_api
+    ports:
+      # Host side mapped to 5433, not 5432: some dev machines already run a native
+      # Postgres service on 5432, which silently wins the port and breaks host-side
+      # tools (psql, this project's load test) even though container-to-container
+      # traffic on the internal Docker network is unaffected either way.
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U book_api"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  api:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+asyncpg://book_api:book_api@postgres:5432/book_api
+      JWT_SECRET: dev-secret-change-me-before-deploying
+      RESERVATION_STRATEGY: atomic
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
